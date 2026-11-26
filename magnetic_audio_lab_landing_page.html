@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magnetic Audio Lab — Mastering That Sounds Great Everywhere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#FAFAFA',
+              surface: '#FFFFFF',
+              ink: '#111111',
+              muted: '#666666',
+              subtle: '#8A8A8A',
+              line: '#EAEAEA',
+              accent: '#6D5DF6',
+              accentHover: '#5847E5',
+              accentSoft: 'rgba(109, 93, 246, 0.08)',
+            },
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(17, 17, 17, 0.03), 0 12px 28px -12px rgba(17, 17, 17, 0.08)',
+            elevated: '0 20px 45px -16px rgba(17, 17, 17, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAFAFA;
+      color: #111111;
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle studio grid / grain backdrop */
+    .hero-surface {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(109, 93, 246, 0.06) 0%, rgba(250, 250, 250, 0) 60%);
+    }
+
+    /* Custom range slider for waveform scrubbing */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #111111;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      margin-top: -5px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #6D5DF6;
+    }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 9999px;
+      background: #E5E5E5;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#6D5DF6]/15 selection:text-[#6D5DF6]">
+
+  <!-- 1. TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 w-full bg-[#FAFAFA]/90 backdrop-blur-md border-b border-studio-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Brand mark + Magnetic Audio Lab -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-4 h-4 rounded-[4px] bg-studio-accent inline-block transition-transform duration-200 group-hover:scale-105 shadow-sm"></span>
+        <span class="font-bold text-[15px] sm:text-base tracking-tight text-studio-ink">
+          Magnetic Audio Lab
+        </span>
+      </a>
+
+      <!-- Center links (Desktop) -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-medium text-studio-muted">
+        <a href="#process" class="hover:text-studio-ink transition-colors py-1">Process</a>
+        <a href="#examples" class="hover:text-studio-ink transition-colors py-1">Examples</a>
+        <a href="#pricing" class="hover:text-studio-ink transition-colors py-1">Pricing</a>
+        <a href="#contact" class="hover:text-studio-ink transition-colors py-1">Contact</a>
+      </nav>
+
+      <!-- Right links: Studio + Send a track -->
+      <div class="flex items-center gap-4 sm:gap-5">
+        <a href="#studio" class="hidden sm:inline-block text-sm font-medium text-studio-muted hover:text-studio-ink transition-colors">
+          Studio
+        </a>
+        <a
+          href="#contact"
+          class="inline-flex items-center justify-center rounded-full bg-studio-ink hover:bg-[#262626] text-white text-xs sm:text-sm font-medium px-4 py-2 transition-all duration-150 shadow-sm active:scale-[0.98]"
+        >
+          Send a track
+        </a>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle Menu"
+          aria-expanded="false"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-studio-line bg-white text-studio-ink hover:bg-neutral-100 transition-colors"
+        >
+          <svg id="menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-studio-line px-4 py-4 space-y-2">
+      <a href="#process" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-studio-ink hover:bg-neutral-100">Process</a>
+      <a href="#examples" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-studio-ink hover:bg-neutral-100">Examples</a>
+      <a href="#pricing" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-studio-ink hover:bg-neutral-100">Pricing</a>
+      <a href="#studio" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-studio-ink hover:bg-neutral-100">Studio</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-studio-accent hover:bg-studio-accentSoft">Contact &amp; Submission</a>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- 2. HERO SECTION -->
+    <section class="hero-surface pt-14 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 text-center">
+      <div class="max-w-4xl mx-auto flex flex-col items-center">
+        <!-- Small bordered pill badge above headline -->
+        <a
+          href="#pricing"
+          class="inline-flex items-center gap-2 rounded-full border border-studio-accent/35 bg-studio-accentSoft text-studio-accent px-3.5 py-1 text-xs sm:text-[13px] font-medium mb-6 hover:border-studio-accent/60 transition-colors"
+        >
+          <span>First track — free trial master</span>
+        </a>
+
+        <!-- Bold large display headline -->
+        <h1 class="font-display font-extrabold tracking-[-0.035em] text-studio-ink text-4xl sm:text-6xl lg:text-[68px] leading-[1.05] max-w-3xl">
+          Mastering that sounds great everywhere.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="mt-5 text-base sm:text-lg text-studio-muted max-w-xl leading-relaxed">
+          Streaming-ready loudness, balance and depth.<br />
+          Your finished master in 48 hours.
+        </p>
+
+        <!-- Two CTA buttons side-by-side -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-3.5">
+          <a
+            href="#examples"
+            class="inline-flex items-center justify-center rounded-full border border-[#DCDCDC] bg-white hover:bg-neutral-50 hover:border-[#C7C7C7] text-studio-ink text-sm font-semibold px-6 py-3 transition-all duration-150 active:scale-[0.98]"
+          >
+            Hear before/after
+          </a>
+          <a
+            href="#contact"
+            class="inline-flex items-center justify-center rounded-full bg-studio-ink hover:bg-[#252525] text-white text-sm font-semibold px-6 py-3 transition-all duration-150 shadow-sm active:scale-[0.98]"
+          >
+            Send a track
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE SERVICE TABS & WAVEFORM SHOWCASE -->
+    <section aria-label="Service Waveform Preview" class="px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+      <div class="max-w-5xl mx-auto bg-white border border-studio-line rounded-2xl shadow-card overflow-hidden">
+        <!-- 4 Tabs: Mixing, Mastering, Stems, Vinyl -->
+        <div role="tablist" aria-label="Audio Service Modes" class="grid grid-cols-2 sm:grid-cols-4 border-b border-studio-line bg-[#FCFCFC]">
+          <button
+            type="button"
+            role="tab"
+            data-service-tab="mixing"
+            aria-selected="false"
+            class="service-tab-btn relative py-4 px-3 text-sm font-medium text-studio-muted hover:text-studio-ink transition-colors focus:outline-none"
+          >
+            <span>Mixing</span>
+            <span class="tab-indicator hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-studio-accent"></span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-service-tab="mastering"
+            aria-selected="true"
+            class="service-tab-btn relative py-4 px-3 text-sm font-semibold text-studio-ink transition-colors focus:outline-none"
+          >
+            <span>Mastering</span>
+            <span class="tab-indicator absolute bottom-0 left-0 right-0 h-[2.5px] bg-studio-accent"></span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-service-tab="stems"
+            aria-selected="false"
+            class="service-tab-btn relative py-4 px-3 text-sm font-medium text-studio-muted hover:text-studio-ink transition-colors focus:outline-none"
+          >
+            <span>Stems</span>
+            <span class="tab-indicator hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-studio-accent"></span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            data-service-tab="vinyl"
+            aria-selected="false"
+            class="service-tab-btn relative py-4 px-3 text-sm font-medium text-studio-muted hover:text-studio-ink transition-colors focus:outline-none"
+          >
+            <span>Vinyl</span>
+            <span class="tab-indicator hidden absolute bottom-0 left-0 right-0 h-[2.5px] bg-studio-accent"></span>
+          </button>
+        </div>
+
+        <!-- Waveform Bar Canvas & Interactive Controls -->
+        <div class="p-6 sm:p-10 flex flex-col items-center">
+          <!-- Top Status Strip -->
+          <div class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3 mb-5 text-xs">
+            <div class="flex items-center gap-2">
+              <button
+                id="showcase-play-btn"
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full bg-studio-ink hover:bg-[#262626] text-white font-medium px-3.5 py-1.5 transition-colors cursor-pointer"
+              >
+                <svg id="showcase-play-icon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="showcase-pause-icon" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+                <span id="showcase-play-label">Preview Tone</span>
+              </button>
+
+              <!-- A/B Mode Switch inside Showcase -->
+              <div class="inline-flex items-center rounded-full bg-neutral-100 p-0.5 border border-studio-line">
+                <button
+                  id="showcase-mode-before"
+                  type="button"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-colors cursor-pointer"
+                >
+                  Raw / Before
+                </button>
+                <button
+                  id="showcase-mode-after"
+                  type="button"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-studio-ink shadow-xs transition-colors cursor-pointer"
+                >
+                  Processed / After
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-studio-muted font-mono text-[11px] sm:text-xs">
+              <span id="showcase-lufs-badge" class="px-2 py-0.5 rounded-md bg-studio-accentSoft text-studio-accent font-semibold">
+                -14.0 LUFS
+              </span>
+              <span id="showcase-headroom-badge" class="hidden sm:inline">True Peak: -1.0 dBTP</span>
+            </div>
+          </div>
+
+          <!-- Responsive Waveform Canvas -->
+          <div class="w-full max-w-3xl relative">
+            <canvas
+              id="showcase-waveform-canvas"
+              class="w-full h-28 sm:h-32 block cursor-pointer rounded-lg"
+              aria-label="Interactive waveform visualization"
+            ></canvas>
+          </div>
+
+          <!-- Caption below waveform (matches screenshot style) -->
+          <p id="showcase-caption" class="mt-5 text-xs sm:text-sm text-studio-muted text-center font-normal">
+            -14 LUFS loudness for Spotify, Apple Music and Tidal
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SERVICES OVERVIEW SECTION ('#services' / '#process') -->
+    <section id="services" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-studio-line/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-10 sm:mb-12">
+          <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-studio-muted mb-2.5">
+            SERVICES
+          </p>
+          <h2 class="font-display font-extrabold tracking-[-0.03em] text-studio-ink text-3xl sm:text-5xl leading-[1.08]">
+            Four services. One sound standard.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Service 1: Mixing -->
+          <article class="group bg-white border border-studio-line hover:border-studio-accent/45 rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-studio-accentSoft text-studio-accent flex items-center justify-center mb-5 font-semibold text-sm">
+                01
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink tracking-tight">Mixing</h3>
+              <p class="mt-2.5 text-sm text-studio-muted leading-relaxed">
+                Balanced low-end, punchy transients, clean vocal/synth separation, and wide stereo depth from raw multitracks.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-studio-line/80 flex items-center justify-between text-xs">
+              <span class="text-studio-subtle font-medium">Turnaround: 3–4 days</span>
+              <a href="#contact" data-select-service="Mixing" class="select-service-link font-semibold text-studio-ink group-hover:text-studio-accent transition-colors">
+                Book →
+              </a>
+            </div>
+          </article>
+
+          <!-- Service 2: Mastering -->
+          <article class="group bg-white border border-studio-line hover:border-studio-accent/45 rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-studio-accentSoft text-studio-accent flex items-center justify-center mb-5 font-semibold text-sm">
+                02
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink tracking-tight">Mastering</h3>
+              <p class="mt-2.5 text-sm text-studio-muted leading-relaxed">
+                Translation-tested loudness, harmonic warmth, and dynamic control calibrated for Spotify, Apple Music, Tidal, and clubs.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-studio-line/80 flex items-center justify-between text-xs">
+              <span class="text-studio-subtle font-medium">Turnaround: 48 hours</span>
+              <a href="#contact" data-select-service="Mastering" class="select-service-link font-semibold text-studio-ink group-hover:text-studio-accent transition-colors">
+                Book →
+              </a>
+            </div>
+          </article>
+
+          <!-- Service 3: Stems -->
+          <article class="group bg-white border border-studio-line hover:border-studio-accent/45 rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-studio-accentSoft text-studio-accent flex items-center justify-center mb-5 font-semibold text-sm">
+                03
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink tracking-tight">Stem Mastering</h3>
+              <p class="mt-2.5 text-sm text-studio-muted leading-relaxed">
+                Precision bus sculpting across drums, sub/bass, synths, and vocals when a stereo bounce needs deeper tonal refinement.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-studio-line/80 flex items-center justify-between text-xs">
+              <span class="text-studio-subtle font-medium">Turnaround: 48–72 hours</span>
+              <a href="#contact" data-select-service="Stem Mastering" class="select-service-link font-semibold text-studio-ink group-hover:text-studio-accent transition-colors">
+                Book →
+              </a>
+            </div>
+          </article>
+
+          <!-- Service 4: Vinyl -->
+          <article class="group bg-white border border-studio-line hover:border-studio-accent/45 rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-studio-accentSoft text-studio-accent flex items-center justify-center mb-5 font-semibold text-sm">
+                04
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink tracking-tight">Vinyl Mastering</h3>
+              <p class="mt-2.5 text-sm text-studio-muted leading-relaxed">
+                Phase-safe low-end mono summing, sibilance control, and groove-friendly dynamics prepared specifically for lacquer cutting.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-studio-line/80 flex items-center justify-between text-xs">
+              <span class="text-studio-subtle font-medium">Turnaround: 3 days</span>
+              <a href="#contact" data-select-service="Vinyl Mastering" class="select-service-link font-semibold text-studio-ink group-hover:text-studio-accent transition-colors">
+                Book →
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BEFORE / AFTER EXAMPLES SECTION ('#examples') -->
+    <section id="examples" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-y border-studio-line">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-studio-accent mb-2">
+              A/B COMPARISON PLAYER
+            </p>
+            <h2 class="font-display font-extrabold tracking-[-0.03em] text-studio-ink text-3xl sm:text-4xl">
+              Hear the difference in real time.
+            </h2>
+          </div>
+          <p class="text-sm text-studio-muted max-w-md">
+            Switch instantaneously between <strong class="text-studio-ink font-semibold">Before (Unmastered)</strong> and <strong class="text-studio-ink font-semibold">After (Magnetic Master)</strong> using our built-in Web Audio synthesizer preview.
+          </p>
+        </div>
+
+        <!-- Track Selector Pills -->
+        <div class="flex flex-wrap gap-2 mb-6" id="example-track-selector">
+          <button
+            type="button"
+            data-track-index="0"
+            class="example-track-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-studio-ink text-white transition-colors cursor-pointer"
+          >
+            01 · Liquid &amp; Deep D&amp;B — "Nightfall Pulse"
+          </button>
+          <button
+            type="button"
+            data-track-index="1"
+            class="example-track-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F4F4F5] text-studio-muted hover:text-studio-ink transition-colors cursor-pointer"
+          >
+            02 · Melodic Techno — "Glass Horizon"
+          </button>
+          <button
+            type="button"
+            data-track-index="2"
+            class="example-track-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F4F4F5] text-studio-muted hover:text-studio-ink transition-colors cursor-pointer"
+          >
+            03 · Ambient Electronic — "Late Signal"
+          </button>
+        </div>
+
+        <!-- Interactive A/B Deck Card -->
+        <div class="bg-[#FAFAFA] border border-studio-line rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-studio-line">
+            <div class="flex items-center gap-3.5">
+              <button
+                id="ab-play-btn"
+                type="button"
+                aria-label="Play or Pause Track"
+                class="w-12 h-12 rounded-full bg-studio-ink hover:bg-[#252525] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-sm cursor-pointer"
+              >
+                <svg id="ab-play-icon" class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="ab-pause-icon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+              </button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 id="ab-track-title" class="font-bold text-base sm:text-lg text-studio-ink">
+                    Nightfall Pulse
+                  </h3>
+                  <span id="ab-live-indicator" class="hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-studio-accent">
+                    <span class="w-2 h-2 rounded-full bg-studio-accent live-dot"></span>
+                    PLAYING
+                  </span>
+                </div>
+                <p id="ab-track-meta" class="text-xs sm:text-sm text-studio-muted">
+                  172 BPM · A Minor · Stem &amp; Stereo Master Reference
+                </p>
+              </div>
+            </div>
+
+            <!-- Big A/B Toggle Switch -->
+            <div class="inline-flex items-center p-1 rounded-full bg-white border border-[#E2E2E2] self-start sm:self-auto">
+              <button
+                id="ab-btn-before"
+                type="button"
+                class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-studio-muted hover:text-studio-ink transition-all cursor-pointer"
+              >
+                Before (Unmastered)
+              </button>
+              <button
+                id="ab-btn-after"
+                type="button"
+                class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-studio-accent text-white shadow-xs transition-all cursor-pointer"
+              >
+                After (Magnetic Master)
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Waveform Scrub Bar -->
+          <div class="mt-6">
+            <canvas
+              id="ab-waveform-canvas"
+              class="w-full h-24 sm:h-28 block rounded-lg cursor-pointer"
+              aria-label="A/B track waveform"
+            ></canvas>
+            <div class="mt-3 flex items-center gap-3">
+              <span id="ab-time-current" class="font-mono text-xs text-studio-muted w-10">0:00</span>
+              <input
+                id="ab-scrubber"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                step="0.5"
+                aria-label="Seek track position"
+                class="studio-slider flex-1"
+              />
+              <span id="ab-time-total" class="font-mono text-xs text-studio-muted w-10 text-right">0:30</span>
+            </div>
+          </div>
+
+          <!-- Live Telemetry / Meter Readouts -->
+          <div class="mt-6 pt-5 border-t border-studio-line grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white rounded-xl p-3.5 border border-studio-line/80">
+              <div class="text-[11px] uppercase tracking-wider text-studio-subtle font-semibold">Integrated Loudness</div>
+              <div id="meter-lufs" class="mt-1 font-mono text-base sm:text-lg font-bold text-studio-ink">-14.0 LUFS</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-studio-line/80">
+              <div class="text-[11px] uppercase tracking-wider text-studio-subtle font-semibold">True Peak Ceiling</div>
+              <div id="meter-peak" class="mt-1 font-mono text-base sm:text-lg font-bold text-studio-ink">-1.0 dBTP</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-studio-line/80">
+              <div class="text-[11px] uppercase tracking-wider text-studio-subtle font-semibold">Dynamic Range</div>
+              <div id="meter-dr" class="mt-1 font-mono text-base sm:text-lg font-bold text-studio-ink">DR 9</div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-studio-line/80">
+              <div class="text-[11px] uppercase tracking-wider text-studio-subtle font-semibold">Stereo Width</div>
+              <div id="meter-width" class="mt-1 font-mono text-base sm:text-lg font-bold text-studio-accent">Balanced +18%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROCESS & STUDIO SETUP SECTION ('#process' & '#studio') -->
+    <section id="process" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-12">
+          <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-studio-muted mb-2.5">
+            WORKFLOW &amp; SIGNAL CHAIN
+          </p>
+          <h2 class="font-display font-extrabold tracking-[-0.03em] text-studio-ink text-3xl sm:text-5xl leading-[1.08]">
+            How every track is crafted.
+          </h2>
+        </div>
+
+        <!-- 3-Step Clear Workflow -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div class="bg-white border border-studio-line rounded-2xl p-6 sm:p-7 shadow-card">
+            <span class="inline-block text-xs font-mono font-bold text-studio-accent bg-studio-accentSoft px-2.5 py-1 rounded-md mb-4">
+              STEP 01
+            </span>
+            <h3 class="text-lg font-bold text-studio-ink">Upload &amp; Notes</h3>
+            <p class="mt-2 text-sm text-studio-muted leading-relaxed">
+              Send a 24-bit WAV/AIFF mix or stems via WeTransfer, Google Drive, or Dropbox along with reference tracks and release targets.
+            </p>
+          </div>
+
+          <div class="bg-white border border-studio-line rounded-2xl p-6 sm:p-7 shadow-card">
+            <span class="inline-block text-xs font-mono font-bold text-studio-accent bg-studio-accentSoft px-2.5 py-1 rounded-md mb-4">
+              STEP 02
+            </span>
+            <h3 class="text-lg font-bold text-studio-ink">Hybrid Analog &amp; Digital Polish</h3>
+            <p class="mt-2 text-sm text-studio-muted leading-relaxed">
+              We combine clean linear-phase digital precision with 24-bit/192kHz conversion via the Antelope Orion Studio, SuperAnalogue summing on the SSL Sigma, harmonic color from the SSL Fusion, VCA glue from the Warm Audio BUS-COMP, and precision limiting on the TC Electronic Finalizer 96K.
+            </p>
+          </div>
+
+          <div class="bg-white border border-studio-line rounded-2xl p-6 sm:p-7 shadow-card">
+            <span class="inline-block text-xs font-mono font-bold text-studio-accent bg-studio-accentSoft px-2.5 py-1 rounded-md mb-4">
+              STEP 03
+            </span>
+            <h3 class="text-lg font-bold text-studio-ink">48h Delivery &amp; Revisions</h3>
+            <p class="mt-2 text-sm text-studio-muted leading-relaxed">
+              Receive streaming masters (-14 LUFS), club/high-energy masters, instrumental/TV mixes, and DDP/vinyl prep within 48 hours.
+            </p>
+          </div>
+        </div>
+
+        <!-- Studio Signal Chain Highlight Card ('#studio') -->
+        <div id="studio" class="bg-white border border-studio-line rounded-2xl p-6 sm:p-9 shadow-elevated">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-4">
+              <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-studio-accent mb-2">
+                <span class="w-2 h-2 rounded-full bg-studio-accent"></span>
+                Studio Reference Chain
+              </div>
+              <h3 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-studio-ink">
+                Tuned room. Honest translation.
+              </h3>
+              <p class="mt-3 text-sm text-studio-muted leading-relaxed">
+                Every decision is checked across detailed studio monitors, dedicated sub-bass reinforcement, headphones, and consumer/streaming loudness targets so your track hits hard without harshness.
+              </p>
+            </div>
+
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">AD/DA Conversion &amp; Clocking</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">Antelope Orion Studio</div>
+                <p class="mt-1 text-xs text-studio-muted">High-precision 64-bit AFC clocking and transparent conversion for accurate analog-digital signal routing.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">Analog Summing</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">Solid State Logic Sigma</div>
+                <p class="mt-1 text-xs text-studio-muted">16-channel analog summing mixer delivering classic SuperAnalogue headroom, width, and separation.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">Analog Stereo Color</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">SSL Fusion</div>
+                <p class="mt-1 text-xs text-studio-muted">All-analog stereo outboard processor adding vintage drive, violet EQ, high-frequency compression, and stereo image width.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">Analog Bus Glue &amp; Punch</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">Warm Audio BUS-COMP</div>
+                <p class="mt-1 text-xs text-studio-muted">Discrete VCA stereo bus compression for cohesive punch, dynamic control, and mix density.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">Multiband &amp; Peak Control</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">TC Electronic Finalizer 96K</div>
+                <p class="mt-1 text-xs text-studio-muted">Precision 96 kHz multiband dynamics, spectral balance, and transparent peak limiting.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-[#FAFAFA] border border-studio-line">
+                <div class="text-xs font-semibold text-studio-subtle uppercase tracking-wider">Reference Monitoring</div>
+                <div class="mt-1 font-bold text-sm sm:text-base text-studio-ink">Neumann KH 120</div>
+                <p class="mt-1 text-xs text-studio-muted">Linear nearfield studio monitors in an acoustically treated room for accurate low-end and stereo translation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PRICING SECTION ('#pricing') -->
+    <section id="pricing" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-studio-line">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-studio-accent mb-2">
+            TRANSPARENT PRICING
+          </p>
+          <h2 class="font-display font-extrabold tracking-[-0.03em] text-studio-ink text-3xl sm:text-5xl">
+            Simple rates. Zero guesswork.
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-studio-muted">
+            Start with a free trial master on your first track, or book individual mixes, stem masters, and full release bundles.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          <!-- Card 1: Free Trial Master -->
+          <div class="rounded-2xl border border-studio-accent/50 bg-[#FAFAFA] p-6 flex flex-col justify-between shadow-card">
+            <div>
+              <div class="inline-block text-[11px] font-bold uppercase tracking-wider text-studio-accent bg-studio-accentSoft px-2.5 py-1 rounded-full mb-4">
+                First Track Trial
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink">Free Trial Master</h3>
+              <div class="mt-3 flex items-baseline gap-1">
+                <span class="text-3xl font-extrabold text-studio-ink font-display">$0</span>
+                <span class="text-xs text-studio-muted">/ first track</span>
+              </div>
+              <p class="mt-2.5 text-xs text-studio-muted leading-relaxed">
+                Test our sound on your upcoming release before committing to a full single or EP package.
+              </p>
+              <ul class="mt-5 space-y-2.5 text-xs text-studio-ink">
+                <li class="flex items-center gap-2"><span class="text-studio-accent font-bold">✓</span> 1x Streaming Master (-14 LUFS)</li>
+                <li class="flex items-center gap-2"><span class="text-studio-accent font-bold">✓</span> 24-bit WAV + 320kbps MP3</li>
+                <li class="flex items-center gap-2"><span class="text-studio-accent font-bold">✓</span> Delivered in 48 hours</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-package="Free Trial Master ($0)"
+              data-service="Mastering"
+              class="select-package-btn mt-7 w-full rounded-full border border-studio-accent text-studio-accent hover:bg-studio-accent hover:text-white font-semibold text-xs sm:text-sm py-2.5 px-4 transition-colors cursor-pointer"
+            >
+              Select Package
+            </button>
+          </div>
+
+          <!-- Card 2: Single Track Mastering -->
+          <div class="rounded-2xl border border-studio-line bg-white p-6 flex flex-col justify-between shadow-card">
+            <div>
+              <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-studio-muted bg-neutral-100 px-2.5 py-1 rounded-full mb-4">
+                Most Popular
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink">Single Track Master</h3>
+              <div class="mt-3 flex items-baseline gap-1">
+                <span class="text-3xl font-extrabold text-studio-ink font-display">$35</span>
+                <span class="text-xs text-studio-muted">/ track</span>
+              </div>
+              <p class="mt-2.5 text-xs text-studio-muted leading-relaxed">
+                Complete mastering suite for singles with streaming, club/loud, and instrumental versions.
+              </p>
+              <ul class="mt-5 space-y-2.5 text-xs text-studio-ink">
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Streaming (-14 LUFS) &amp; Club versions</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Instrumental &amp; TV master included</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Up to 2 free revisions</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-package="Single Track Master ($35)"
+              data-service="Mastering"
+              class="select-package-btn mt-7 w-full rounded-full bg-studio-ink hover:bg-[#262626] text-white font-semibold text-xs sm:text-sm py-2.5 px-4 transition-colors cursor-pointer"
+            >
+              Select Package
+            </button>
+          </div>
+
+          <!-- Card 3: Stem Mastering / Mixing -->
+          <div class="rounded-2xl border border-studio-line bg-white p-6 flex flex-col justify-between shadow-card">
+            <div>
+              <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-studio-muted bg-neutral-100 px-2.5 py-1 rounded-full mb-4">
+                Deep Control
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink">Stem Master / Mix</h3>
+              <div class="mt-3 flex items-baseline gap-1">
+                <span class="text-3xl font-extrabold text-studio-ink font-display">$75</span>
+                <span class="text-xs text-studio-muted">/ track</span>
+              </div>
+              <p class="mt-2.5 text-xs text-studio-muted leading-relaxed">
+                Hands-on stem balancing or full mixing + mastering for tracks needing deeper mix translation.
+              </p>
+              <ul class="mt-5 space-y-2.5 text-xs text-studio-ink">
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Up to 12 stems or full multitrack</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Analog tube &amp; bus processing</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Full master deliverables included</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-package="Stem Master / Mix ($75)"
+              data-service="Stem Mastering"
+              class="select-package-btn mt-7 w-full rounded-full bg-studio-ink hover:bg-[#262626] text-white font-semibold text-xs sm:text-sm py-2.5 px-4 transition-colors cursor-pointer"
+            >
+              Select Package
+            </button>
+          </div>
+
+          <!-- Card 4: EP / Album Bundle -->
+          <div class="rounded-2xl border border-studio-line bg-white p-6 flex flex-col justify-between shadow-card">
+            <div>
+              <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-studio-muted bg-neutral-100 px-2.5 py-1 rounded-full mb-4">
+                Cohesive Release
+              </div>
+              <h3 class="text-lg font-bold text-studio-ink">EP / Album Bundle</h3>
+              <div class="mt-3 flex items-baseline gap-1">
+                <span class="text-3xl font-extrabold text-studio-ink font-display">$140</span>
+                <span class="text-xs text-studio-muted">/ up to 5 tracks</span>
+              </div>
+              <p class="mt-2.5 text-xs text-studio-muted leading-relaxed">
+                Unified tonal flow, spacing, and loudness consistency across an entire EP or label release.
+              </p>
+              <ul class="mt-5 space-y-2.5 text-xs text-studio-ink">
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Up to 5 mastered tracks (save 20%)</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Album-wide loudness &amp; EQ cohesion</li>
+                <li class="flex items-center gap-2"><span class="text-studio-ink font-bold">✓</span> Vinyl-ready option available</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              data-package="EP / Album Bundle ($140 / up to 5 tracks)"
+              data-service="Mastering"
+              class="select-package-btn mt-7 w-full rounded-full bg-studio-ink hover:bg-[#262626] text-white font-semibold text-xs sm:text-sm py-2.5 px-4 transition-colors cursor-pointer"
+            >
+              Select Package
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CONTACT / SEND A TRACK SECTION ('#contact') -->
+    <section id="contact" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAFAFA] border-t border-studio-line">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          <p class="text-[11px] font-bold tracking-[0.14em] uppercase text-studio-accent mb-2">
+            START YOUR SESSION
+          </p>
+          <h2 class="font-display font-extrabold tracking-[-0.03em] text-studio-ink text-3xl sm:text-4xl">
+            Send a track.
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-base text-studio-muted">
+            Share a download link (WeTransfer, Dropbox, Google Drive) and your notes. We reply within 24 hours.
+          </p>
+        </div>
+
+        <div class="bg-white border border-studio-line rounded-2xl p-6 sm:p-10 shadow-elevated">
+          <form id="track-submission-form" class="space-y-5" novalidate>
+            <div id="selected-package-banner" class="hidden rounded-xl bg-studio-accentSoft border border-studio-accent/25 px-4 py-3 flex items-center justify-between text-xs sm:text-sm">
+              <div>
+                <span class="text-studio-muted">Selected Package: </span>
+                <strong id="selected-package-label" class="text-studio-accent font-semibold"></strong>
+              </div>
+              <button type="button" id="clear-package-btn" class="text-xs font-medium text-studio-muted hover:text-studio-ink underline cursor-pointer">
+                Clear
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="sender-name" class="block text-xs font-semibold uppercase tracking-wider text-studio-ink mb-2">
+                  Your Name or Artist Alias *
+                </label>
+                <input
+                  id="sender-name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Alex Rivera"
+                  class="w-full rounded-xl border border-[#DFDFDF] bg-[#FAFAFA] focus:bg-white px-4 py-3 text-sm text-studio-ink placeholder:text-studio-subtle focus:outline-none focus:border-studio-accent transition-colors"
+                />
+              </div>
+
+              <div>
+                <label for="sender-email" class="block text-xs font-semibold uppercase tracking-wider text-studio-ink mb-2">
+                  Email Address *
+                </label>
+                <input
+                  id="sender-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="artist@label.com"
+                  class="w-full rounded-xl border border-[#DFDFDF] bg-[#FAFAFA] focus:bg-white px-4 py-3 text-sm text-studio-ink placeholder:text-studio-subtle focus:outline-none focus:border-studio-accent transition-colors"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="service-type" class="block text-xs font-semibold uppercase tracking-wider text-studio-ink mb-2">
+                  Service Type
+                </label>
+                <select
+                  id="service-type"
+                  name="service"
+                  class="w-full rounded-xl border border-[#DFDFDF] bg-[#FAFAFA] focus:bg-white px-4 py-3 text-sm text-studio-ink focus:outline-none focus:border-studio-accent transition-colors"
+                >
+                  <option value="Mastering">Mastering (48h)</option>
+                  <option value="Mixing">Mixing</option>
+                  <option value="Stem Mastering">Stem Mastering</option>
+                  <option value="Vinyl Mastering">Vinyl Mastering</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="track-link" class="block text-xs font-semibold uppercase tracking-wider text-studio-ink mb-2">
+                  Track / WeTransfer / Dropbox Link *
+                </label>
+                <input
+                  id="track-link"
+                  name="trackLink"
+                  type="url"
+                  required
+                  placeholder="https://wetransfer.com/downloads/..."
+                  class="w-full rounded-xl border border-[#DFDFDF] bg-[#FAFAFA] focus:bg-white px-4 py-3 text-sm text-studio-ink placeholder:text-studio-subtle focus:outline-none focus:border-studio-accent transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="genre-notes" class="block text-xs font-semibold uppercase tracking-wider text-studio-ink mb-2">
+                Genre, Target Loudness &amp; Notes
+              </label>
+              <textarea
+                id="genre-notes"
+                name="notes"
+                rows="4"
+                placeholder="Genre (e.g. Liquid D&B, Melodic Techno, Indie Electronic), BPM, reference links, and any specific mix or loudness notes..."
+                class="w-full rounded-xl border border-[#DFDFDF] bg-[#FAFAFA] focus:bg-white px-4 py-3 text-sm text-studio-ink placeholder:text-studio-subtle focus:outline-none focus:border-studio-accent transition-colors resize-y"
+              ></textarea>
+            </div>
+
+            <div id="form-error-msg" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm text-red-700 font-medium"></div>
+
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p class="text-xs text-studio-muted">
+                Tip: Leave ~3–6 dB of peak headroom on your mix bus with no limiter on the master.
+              </p>
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center rounded-full bg-studio-ink hover:bg-[#252525] text-white text-sm font-semibold px-7 py-3.5 transition-all shadow-sm active:scale-[0.98] shrink-0 cursor-pointer"
+              >
+                Send track for review
+              </button>
+            </div>
+          </form>
+
+          <!-- Instant Confirmation State -->
+          <div id="form-confirmation" class="hidden text-center py-6">
+            <div class="w-12 h-12 rounded-full bg-studio-accentSoft text-studio-accent flex items-center justify-center mx-auto mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="font-display text-2xl font-extrabold text-studio-ink">Submission Received</h3>
+            <p class="mt-2 text-sm text-studio-muted max-w-md mx-auto">
+              Your track details have been logged. We will review your file and respond within 24 hours.
+            </p>
+            <div id="confirmation-summary" class="mt-6 text-left bg-[#FAFAFA] border border-studio-line rounded-xl p-4 sm:p-5 text-xs sm:text-sm space-y-1.5 text-studio-ink"></div>
+            <button
+              id="reset-form-btn"
+              type="button"
+              class="mt-6 inline-flex items-center justify-center rounded-full border border-[#D8D8D8] bg-white hover:bg-neutral-50 text-studio-ink text-xs sm:text-sm font-semibold px-5 py-2.5 transition-colors cursor-pointer"
+            >
+              Send another track
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. FOOTER -->
+  <footer class="bg-white border-t border-studio-line py-10 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3.5 h-3.5 rounded-[3px] bg-studio-accent inline-block"></span>
+        <span class="font-bold text-sm text-studio-ink">Magnetic Audio Lab</span>
+        <span class="text-xs text-studio-subtle hidden md:inline">· Mixing, Mastering, Stems &amp; Vinyl</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-studio-muted">
+        <a href="#process" class="hover:text-studio-ink transition-colors">Process</a>
+        <a href="#examples" class="hover:text-studio-ink transition-colors">Examples</a>
+        <a href="#pricing" class="hover:text-studio-ink transition-colors">Pricing</a>
+        <a href="mailto:magneticaudiolab@gmail.com" class="hover:text-studio-ink transition-colors font-medium text-studio-ink">
+          magneticaudiolab@gmail.com
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE JAVASCRIPT & WEB AUDIO ENGINE -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MOBILE NAVIGATION TOGGLE
+      // =========================================================================
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isExpanded));
+          mobileMenu.classList.toggle('hidden');
+          iconOpen.classList.toggle('hidden');
+          iconClose.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+          });
+        });
+      }
+
+      // =========================================================================
+      // 2. SERVICE TABS & WAVEFORM SHOWCASE DATA
+      // =========================================================================
+      const serviceConfigs = {
+        mixing: {
+          label: 'Mixing',
+          caption: 'Balanced low-end, clarity and spatial depth for your multitrack',
+          lufsAfter: '-16.5 LUFS',
+          lufsBefore: '-22.0 LUFS',
+          peakAfter: '-2.0 dBTP',
+          peakBefore: '-5.4 dBTP',
+          freqBase: 110,
+          seed: 17,
+        },
+        mastering: {
+          label: 'Mastering',
+          caption: '-14 LUFS loudness for Spotify, Apple Music and Tidal',
+          lufsAfter: '-14.0 LUFS',
+          lufsBefore: '-19.8 LUFS',
+          peakAfter: '-1.0 dBTP',
+          peakBefore: '-3.6 dBTP',
+          freqBase: 130.81, // C3
+          seed: 42,
+        },
+        stems: {
+          label: 'Stems',
+          caption: 'Surgical bus control and glue across vocal, drum, synth and bass stems',
+          lufsAfter: '-12.5 LUFS',
+          lufsBefore: '-18.4 LUFS',
+          peakAfter: '-0.8 dBTP',
+          peakBefore: '-3.2 dBTP',
+          freqBase: 146.83, // D3
+          seed: 73,
+        },
+        vinyl: {
+          label: 'Vinyl',
+          caption: 'Controlled low-end mono sum, de-essing and dynamic headroom for lacquer cut',
+          lufsAfter: '-14.5 LUFS',
+          lufsBefore: '-18.0 LUFS',
+          peakAfter: '-1.5 dBTP',
+          peakBefore: '-2.8 dBTP',
+          freqBase: 98.0, // G2
+          seed: 91,
+        },
+      };
+
+      let activeServiceKey = 'mastering';
+      let showcaseMode = 'after'; // 'before' | 'after'
+      let showcaseProgress = 0.54; // Matches visual active/inactive bar split like reference
+
+      function generateWaveformBars(count, seed, isAfter) {
+        const bars = [];
+        for (let i = 0; i < count; i++) {
+          const t = i / Math.max(1, count - 1);
+          const env = Math.sin(Math.PI * t); // smooth musical envelope
+          const wave1 = Math.abs(Math.sin(i * 0.37 + seed));
+          const wave2 = Math.abs(Math.cos(i * 0.19 - seed * 0.5));
+          let amp = (0.28 + 0.52 * wave1 * wave2) * (0.45 + 0.55 * env);
+          if (isAfter) {
+            // Tighter, fuller mastered density
+            amp = Math.min(0.96, amp * 1.18 + 0.08 * env);
+          } else {
+            amp = amp * 0.78;
+          }
+          bars.push(Math.max(0.14, Math.min(0.98, amp)));
+        }
+        return bars;
+      }
+
+      const showcaseCanvas = document.getElementById('showcase-waveform-canvas');
+      const showcaseCaption = document.getElementById('showcase-caption');
+      const showcaseLufsBadge = document.getElementById('showcase-lufs-badge');
+      const showcaseHeadroomBadge = document.getElementById('showcase-headroom-badge');
+      const showcaseModeBeforeBtn = document.getElementById('showcase-mode-before');
+      const showcaseModeAfterBtn = document.getElementById('showcase-mode-after');
+
+      function updateShowcaseModeUI() {
+        const cfg = serviceConfigs[activeServiceKey];
+        if (!cfg) return;
+        showcaseCaption.textContent = cfg.caption;
+
+        if (showcaseMode === 'after') {
+          showcaseLufsBadge.textContent = cfg.lufsAfter;
+          showcaseHeadroomBadge.textContent = `True Peak: ${cfg.peakAfter}`;
+          showcaseModeAfterBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-studio-ink shadow-xs transition-colors cursor-pointer';
+          showcaseModeBeforeBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-colors cursor-pointer';
+        } else {
+          showcaseLufsBadge.textContent = cfg.lufsBefore;
+          showcaseHeadroomBadge.textContent = `True Peak: ${cfg.peakBefore}`;
+          showcaseModeBeforeBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-studio-ink shadow-xs transition-colors cursor-pointer';
+          showcaseModeAfterBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium text-studio-muted hover:text-studio-ink transition-colors cursor-pointer';
+        }
+      }
+
+      function drawShowcaseWaveform() {
+        if (!showcaseCanvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = showcaseCanvas.getBoundingClientRect();
+        const width = Math.max(240, rect.width);
+        const height = Math.max(88, rect.height);
+
+        if (showcaseCanvas.width !== Math.floor(width * dpr) || showcaseCanvas.height !== Math.floor(height * dpr)) {
+          showcaseCanvas.width = Math.floor(width * dpr);
+          showcaseCanvas.height = Math.floor(height * dpr);
+        }
+
+        const ctx = showcaseCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const cfg = serviceConfigs[activeServiceKey];
+        const barWidth = width < 480 ? 3 : 4;
+        const gap = width < 480 ? 3 : 4;
+        const step = barWidth + gap;
+        const totalBars = Math.floor(width / step);
+        const startX = Math.max(0, (width - totalBars * step + gap) / 2);
+        const bars = generateWaveformBars(totalBars, cfg.seed, showcaseMode === 'after');
+        const centerY = height / 2;
+        const maxBarHeight = height * 0.78;
+        const activeLimit = Math.floor(totalBars * showcaseProgress);
+
+        for (let i = 0; i < totalBars; i++) {
+          const barH = Math.max(6, bars[i] * maxBarHeight);
+          const x = startX + i * step;
+          const y = centerY - barH / 2;
+
+          ctx.fillStyle = i < activeLimit ? '#111111' : '#DFDFDF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barH, barWidth / 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Tab click handlers
+      document.querySelectorAll('.service-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-service-tab');
+          if (!key || !serviceConfigs[key]) return;
+          activeServiceKey = key;
+
+          document.querySelectorAll('.service-tab-btn').forEach((otherBtn) => {
+            const isSelected = otherBtn === btn;
+            otherBtn.setAttribute('aria-selected', String(isSelected));
+            otherBtn.classList.toggle('font-semibold', isSelected);
+            otherBtn.classList.toggle('text-studio-ink', isSelected);
+            otherBtn.classList.toggle('font-medium', !isSelected);
+            otherBtn.classList.toggle('text-studio-muted', !isSelected);
+            const indicator = otherBtn.querySelector('.tab-indicator');
+            if (indicator) {
+              indicator.classList.toggle('hidden', !isSelected);
+            }
+          });
+
+          updateShowcaseModeUI();
+          drawShowcaseWaveform();
+          if (audioEngine.isShowcasePlaying()) {
+            audioEngine.updateToneParams(serviceConfigs[activeServiceKey].freqBase, showcaseMode === 'after');
+          }
+        });
+      });
+
+      if (showcaseModeBeforeBtn && showcaseModeAfterBtn) {
+        showcaseModeBeforeBtn.addEventListener('click', () => {
+          showcaseMode = 'before';
+          updateShowcaseModeUI();
+          drawShowcaseWaveform();
+          if (audioEngine.isShowcasePlaying()) {
+            audioEngine.updateToneParams(serviceConfigs[activeServiceKey].freqBase, false);
+          }
+        });
+        showcaseModeAfterBtn.addEventListener('click', () => {
+          showcaseMode = 'after';
+          updateShowcaseModeUI();
+          drawShowcaseWaveform();
+          if (audioEngine.isShowcasePlaying()) {
+            audioEngine.updateToneParams(serviceConfigs[activeServiceKey].freqBase, true);
+          }
+        });
+      }
+
+      if (showcaseCanvas) {
+        showcaseCanvas.addEventListener('click', (e) => {
+          const rect = showcaseCanvas.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          showcaseProgress = ratio;
+          drawShowcaseWaveform();
+        });
+      }
+
+      // =========================================================================
+      // 3. BEFORE / AFTER EXAMPLES DATA & WAVEFORM PLAYER
+      // =========================================================================
+      const exampleTracks = [
+        {
+          title: 'Nightfall Pulse',
+          meta: '172 BPM · A Minor · Liquid & Deep D&B Master',
+          duration: 30,
+          seed: 108,
+          rootFreq: 110.0, // A2
+          chordRatios: [1, 1.2, 1.5, 1.8],
+          before: { lufs: '-19.6 LUFS', peak: '-3.4 dBTP', dr: 'DR 12', width: 'Narrow -8%' },
+          after: { lufs: '-14.0 LUFS', peak: '-1.0 dBTP', dr: 'DR 9', width: 'Balanced +18%' },
+        },
+        {
+          title: 'Glass Horizon',
+          meta: '124 BPM · F Minor · Melodic Techno Stem Master',
+          duration: 30,
+          seed: 214,
+          rootFreq: 87.31, // F2
+          chordRatios: [1, 1.189, 1.498, 1.782],
+          before: { lufs: '-18.8 LUFS', peak: '-4.1 dBTP', dr: 'DR 11', width: 'Center-heavy' },
+          after: { lufs: '-13.5 LUFS', peak: '-1.0 dBTP', dr: 'DR 8', width: 'Wide Stereo +22%' },
+        },
+        {
+          title: 'Late Signal',
+          meta: '98 BPM · D Minor · Warm Electronic & Analog Polish',
+          duration: 30,
+          seed: 319,
+          rootFreq: 73.42, // D2
+          chordRatios: [1, 1.2, 1.5, 2.0],
+          before: { lufs: '-21.2 LUFS', peak: '-5.8 dBTP', dr: 'DR 14', width: 'Soft +4%' },
+          after: { lufs: '-14.0 LUFS', peak: '-1.2 dBTP', dr: 'DR 10', width: 'Lush +15%' },
+        },
+      ];
+
+      let currentTrackIdx = 0;
+      let abMode = 'after'; // 'before' | 'after'
+      let abProgressRatio = 0.35;
+      let abElapsedSec = 10.5;
+
+      const abCanvas = document.getElementById('ab-waveform-canvas');
+      const abScrubber = document.getElementById('ab-scrubber');
+      const abTimeCurrent = document.getElementById('ab-time-current');
+      const abTimeTotal = document.getElementById('ab-time-total');
+      const abTitleEl = document.getElementById('ab-track-title');
+      const abMetaEl = document.getElementById('ab-track-meta');
+      const abBtnBefore = document.getElementById('ab-btn-before');
+      const abBtnAfter = document.getElementById('ab-btn-after');
+      const meterLufs = document.getElementById('meter-lufs');
+      const meterPeak = document.getElementById('meter-peak');
+      const meterDr = document.getElementById('meter-dr');
+      const meterWidth = document.getElementById('meter-width');
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const mins = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+      }
+
+      function updateAbMetersAndUI() {
+        const track = exampleTracks[currentTrackIdx];
+        if (!track) return;
+
+        abTitleEl.textContent = track.title;
+        abMetaEl.textContent = track.meta;
+        abTimeTotal.textContent = formatTime(track.duration);
+        abTimeCurrent.textContent = formatTime(abElapsedSec);
+        if (abScrubber) {
+          abScrubber.value = String(abProgressRatio * 100);
+        }
+
+        const metrics = abMode === 'after' ? track.after : track.before;
+        meterLufs.textContent = metrics.lufs;
+        meterPeak.textContent = metrics.peak;
+        meterDr.textContent = metrics.dr;
+        meterWidth.textContent = metrics.width;
+
+        if (abMode === 'after') {
+          abBtnAfter.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-studio-accent text-white shadow-xs transition-all cursor-pointer';
+          abBtnBefore.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-studio-muted hover:text-studio-ink transition-all cursor-pointer';
+          meterWidth.className = 'mt-1 font-mono text-base sm:text-lg font-bold text-studio-accent';
+        } else {
+          abBtnBefore.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-studio-ink text-white shadow-xs transition-all cursor-pointer';
+          abBtnAfter.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-studio-muted hover:text-studio-ink transition-all cursor-pointer';
+          meterWidth.className = 'mt-1 font-mono text-base sm:text-lg font-bold text-studio-muted';
+        }
+
+        document.querySelectorAll('.example-track-btn').forEach((btn, idx) => {
+          const active = idx === currentTrackIdx;
+          btn.className = active
+            ? 'example-track-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-studio-ink text-white transition-colors cursor-pointer'
+            : 'example-track-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#F4F4F5] text-studio-muted hover:text-studio-ink transition-colors cursor-pointer';
+        });
+      }
+
+      function drawAbWaveform() {
+        if (!abCanvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = abCanvas.getBoundingClientRect();
+        const width = Math.max(240, rect.width);
+        const height = Math.max(80, rect.height);
+
+        if (abCanvas.width !== Math.floor(width * dpr) || abCanvas.height !== Math.floor(height * dpr)) {
+          abCanvas.width = Math.floor(width * dpr);
+          abCanvas.height = Math.floor(height * dpr);
+        }
+
+        const ctx = abCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const track = exampleTracks[currentTrackIdx];
+        const barWidth = 3;
+        const gap = 3;
+        const step = barWidth + gap;
+        const totalBars = Math.floor(width / step);
+        const bars = generateWaveformBars(totalBars, track.seed, abMode === 'after');
+        const centerY = height / 2;
+        const maxBarH = height * 0.82;
+        const playheadX = width * abProgressRatio;
+
+        for (let i = 0; i < totalBars; i++) {
+          const x = i * step;
+          const barH = Math.max(5, bars[i] * maxBarH);
+          const y = centerY - barH / 2;
+          const passed = x <= playheadX;
+
+          if (passed) {
+            ctx.fillStyle = abMode === 'after' ? '#6D5DF6' : '#111111';
+          } else {
+            ctx.fillStyle = '#E2E2E2';
+          }
+
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barH, 1.5);
+          ctx.fill();
+        }
+
+        // Playhead line
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(Math.max(0, Math.min(width - 2, playheadX)), 2, 2, height - 4);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. WEB AUDIO API SYNTHESIZER ENGINE (NO EXTERNAL AUDIO FILES NEEDED)
+      // =========================================================================
+      const audioEngine = (function () {
+        let ctx = null;
+        let masterGain = null;
+        let filterNode = null;
+        let shaperNode = null;
+        let oscA = null;
+        let oscB = null;
+        let pulseTimer = null;
+        let mode = null; // null | 'showcase' | 'ab'
+
+        function makeSaturationCurve(amount) {
+          const k = amount;
+          const nSamples = 44100;
+          const curve = new Float32Array(nSamples);
+          const deg = Math.PI / 180;
+          for (let i = 0; i < nSamples; ++i) {
+            const x = (i * 2) / nSamples - 1;
+            curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+          }
+          return curve;
+        }
+
+        function ensureContext() {
+          if (ctx) {
+            if (ctx.state === 'suspended') {
+              ctx.resume();
+            }
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          ctx = new AudioCtx();
+          filterNode = ctx.createBiquadFilter();
+          filterNode.type = 'lowpass';
+          filterNode.frequency.value = 1800;
+
+          shaperNode = ctx.createWaveShaper();
+          shaperNode.curve = makeSaturationCurve(18);
+          shaperNode.oversample = '2x';
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+
+          oscA = ctx.createOscillator();
+          oscA.type = 'sawtooth';
+          oscA.frequency.value = 110;
+
+          oscB = ctx.createOscillator();
+          oscB.type = 'triangle';
+          oscB.frequency.value = 164.81;
+
+          const subGain = ctx.createGain();
+          subGain.gain.value = 0.45;
+
+          oscA.connect(filterNode);
+          oscB.connect(subGain);
+          subGain.connect(filterNode);
+
+          filterNode.connect(shaperNode);
+          shaperNode.connect(masterGain);
+          masterGain.connect(ctx.destination);
+
+          oscA.start();
+          oscB.start();
+        }
+
+        function stopAll() {
+          if (pulseTimer) {
+            clearInterval(pulseTimer);
+            pulseTimer = null;
+          }
+          if (ctx && masterGain) {
+            try {
+              masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03);
+            } catch (_) {}
+          }
+          mode = null;
+          syncPlayButtons();
+        }
+
+        function updateToneParams(baseFreq, isMastered) {
+          if (!ctx || !filterNode || !oscA || !oscB || !masterGain) return;
+          const now = ctx.currentTime;
+          oscA.frequency.setTargetAtTime(baseFreq, now, 0.05);
+          oscB.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.05);
+          filterNode.frequency.setTargetAtTime(isMastered ? 3600 : 950, now, 0.06);
+          shaperNode.curve = makeSaturationCurve(isMastered ? 36 : 4);
+          masterGain.gain.setTargetAtTime(isMastered ? 0.12 : 0.055, now, 0.05);
+        }
+
+        function startShowcase() {
+          if (mode === 'showcase') {
+            stopAll();
+            return;
+          }
+          stopAll();
+          ensureContext();
+          mode = 'showcase';
+          updateToneParams(serviceConfigs[activeServiceKey].freqBase, showcaseMode === 'after');
+
+          let step = 0;
+          pulseTimer = setInterval(() => {
+            step++;
+            showcaseProgress = ((step % 40) / 40);
+            drawShowcaseWaveform();
+            if (ctx && filterNode) {
+              const mod = (step % 4 === 0) ? 1.35 : 1.0;
+              const baseCutoff = showcaseMode === 'after' ? 3400 : 900;
+              filterNode.frequency.setTargetAtTime(baseCutoff * mod, ctx.currentTime, 0.04);
+            }
+          }, 140);
+
+          syncPlayButtons();
+        }
+
+        function startAb() {
+          if (mode === 'ab') {
+            stopAll();
+            return;
+          }
+          stopAll();
+          ensureContext();
+          mode = 'ab';
+
+          const applyTrackTone = () => {
+            const tr = exampleTracks[currentTrackIdx];
+            updateToneParams(tr.rootFreq, abMode === 'after');
+          };
+          applyTrackTone();
+
+          pulseTimer = setInterval(() => {
+            const tr = exampleTracks[currentTrackIdx];
+            abElapsedSec += 0.15;
+            if (abElapsedSec >= tr.duration) {
+              abElapsedSec = 0;
+            }
+            abProgressRatio = abElapsedSec / tr.duration;
+            abTimeCurrent.textContent = formatTime(abElapsedSec);
+            if (abScrubber) {
+              abScrubber.value = String(abProgressRatio * 100);
+            }
+            drawAbWaveform();
+
+            if (ctx && filterNode) {
+              const beat = Math.floor(abElapsedSec * 4) % 4;
+              const boost = beat === 0 ? 1.3 : beat === 2 ? 1.15 : 0.92;
+              const cutoff = abMode === 'after' ? 3500 : 920;
+              filterNode.frequency.setTargetAtTime(cutoff * boost, ctx.currentTime, 0.04);
+            }
+          }, 150);
+
+          syncPlayButtons();
+        }
+
+        function syncPlayButtons() {
+          const scPlayIcon = document.getElementById('showcase-play-icon');
+          const scPauseIcon = document.getElementById('showcase-pause-icon');
+          const scLabel = document.getElementById('showcase-play-label');
+
+          const abPlayIcon = document.getElementById('ab-play-icon');
+          const abPauseIcon = document.getElementById('ab-pause-icon');
+          const abLive = document.getElementById('ab-live-indicator');
+
+          const isSc = mode === 'showcase';
+          if (scPlayIcon && scPauseIcon && scLabel) {
+            scPlayIcon.classList.toggle('hidden', isSc);
+            scPauseIcon.classList.toggle('hidden', !isSc);
+            scLabel.textContent = isSc ? 'Stop Tone' : 'Preview Tone';
+          }
+
+          const isAb = mode === 'ab';
+          if (abPlayIcon && abPauseIcon) {
+            abPlayIcon.classList.toggle('hidden', isAb);
+            abPauseIcon.classList.toggle('hidden', !isAb);
+          }
+          if (abLive) {
+            abLive.classList.toggle('hidden', !isAb);
+          }
+        }
+
+        return {
+          startShowcase,
+          startAb,
+          stopAll,
+          updateToneParams,
+          isShowcasePlaying: () => mode === 'showcase',
+          isAbPlaying: () => mode === 'ab',
+        };
+      })();
+
+      // Wire Showcase Play & A/B Player Controls
+      const showcasePlayBtn = document.getElementById('showcase-play-btn');
+      if (showcasePlayBtn) {
+        showcasePlayBtn.addEventListener('click', () => audioEngine.startShowcase());
+      }
+
+      const abPlayBtn = document.getElementById('ab-play-btn');
+      if (abPlayBtn) {
+        abPlayBtn.addEventListener('click', () => audioEngine.startAb());
+      }
+
+      if (abBtnBefore) {
+        abBtnBefore.addEventListener('click', () => {
+          abMode = 'before';
+          updateAbMetersAndUI();
+          drawAbWaveform();
+          if (audioEngine.isAbPlaying()) {
+            audioEngine.updateToneParams(exampleTracks[currentTrackIdx].rootFreq, false);
+          }
+        });
+      }
+
+      if (abBtnAfter) {
+        abBtnAfter.addEventListener('click', () => {
+          abMode = 'after';
+          updateAbMetersAndUI();
+          drawAbWaveform();
+          if (audioEngine.isAbPlaying()) {
+            audioEngine.updateToneParams(exampleTracks[currentTrackIdx].rootFreq, true);
+          }
+        });
+      }
+
+      document.querySelectorAll('.example-track-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-track-index'));
+          if (!Number.isNaN(idx) && exampleTracks[idx]) {
+            currentTrackIdx = idx;
+            abElapsedSec = 0;
+            abProgressRatio = 0;
+            updateAbMetersAndUI();
+            drawAbWaveform();
+            if (audioEngine.isAbPlaying()) {
+              audioEngine.updateToneParams(exampleTracks[currentTrackIdx].rootFreq, abMode === 'after');
+            }
+          }
+        });
+      });
+
+      if (abScrubber) {
+        abScrubber.addEventListener('input', (e) => {
+          const val = Number(e.target.value) / 100;
+          abProgressRatio = Math.max(0, Math.min(1, val));
+          abElapsedSec = abProgressRatio * exampleTracks[currentTrackIdx].duration;
+          abTimeCurrent.textContent = formatTime(abElapsedSec);
+          drawAbWaveform();
+        });
+      }
+
+      if (abCanvas) {
+        abCanvas.addEventListener('click', (e) => {
+          const rect = abCanvas.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          abProgressRatio = ratio;
+          abElapsedSec = ratio * exampleTracks[currentTrackIdx].duration;
+          updateAbMetersAndUI();
+          drawAbWaveform();
+        });
+      }
+
+      // =========================================================================
+      // 5. PACKAGE SELECTION & SERVICE PRE-FILL INTO CONTACT FORM
+      // =========================================================================
+      const serviceSelect = document.getElementById('service-type');
+      const packageBanner = document.getElementById('selected-package-banner');
+      const packageLabel = document.getElementById('selected-package-label');
+      const clearPackageBtn = document.getElementById('clear-package-btn');
+      let selectedPackageText = '';
+
+      function setPreselectedService(serviceName, packageName) {
+        if (serviceSelect && serviceName) {
+          const matchingOption = Array.from(serviceSelect.options).find(
+            (opt) => opt.value.toLowerCase() === serviceName.toLowerCase()
+          );
+          if (matchingOption) {
+            serviceSelect.value = matchingOption.value;
+          }
+        }
+        if (packageName && packageBanner && packageLabel) {
+          selectedPackageText = packageName;
+          packageLabel.textContent = packageName;
+          packageBanner.classList.remove('hidden');
+        }
+        const contactSection = document.getElementById('contact');
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      document.querySelectorAll('.select-package-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pkg = btn.getAttribute('data-package') || '';
+          const srv = btn.getAttribute('data-service') || 'Mastering';
+          setPreselectedService(srv, pkg);
+        });
+      });
+
+      document.querySelectorAll('.select-service-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          const srv = link.getAttribute('data-select-service') || 'Mastering';
+          setPreselectedService(srv, '');
+        });
+      });
+
+      if (clearPackageBtn) {
+        clearPackageBtn.addEventListener('click', () => {
+          selectedPackageText = '';
+          packageBanner.classList.add('hidden');
+        });
+      }
+
+      // =========================================================================
+      // 6. CONTACT FORM VALIDATION & INSTANT CONFIRMATION SUMMARY
+      // =========================================================================
+      const form = document.getElementById('track-submission-form');
+      const formError = document.getElementById('form-error-msg');
+      const formConfirmation = document.getElementById('form-confirmation');
+      const confirmationSummary = document.getElementById('confirmation-summary');
+      const resetFormBtn = document.getElementById('reset-form-btn');
+
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          formError.classList.add('hidden');
+          formError.textContent = '';
+
+          const nameVal = document.getElementById('sender-name').value.trim();
+          const emailVal = document.getElementById('sender-email').value.trim();
+          const serviceVal = document.getElementById('service-type').value;
+          const linkVal = document.getElementById('track-link').value.trim();
+          const notesVal = document.getElementById('genre-notes').value.trim();
+
+          if (!nameVal) {
+            showFormError('Please enter your name or artist alias.');
+            return;
+          }
+          if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            showFormError('Please enter a valid email address.');
+            return;
+          }
+          if (!linkVal) {
+            showFormError('Please provide a WeTransfer, Dropbox, Google Drive, or track download link.');
+            return;
+          }
+
+          const escapeHtml = (str) =>
+            str
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+
+          confirmationSummary.innerHTML = `
+            <div><span class="text-studio-muted">Artist / Name:</span> <strong>${escapeHtml(nameVal)}</strong></div>
+            <div><span class="text-studio-muted">Email:</span> <strong>${escapeHtml(emailVal)}</strong></div>
+            <div><span class="text-studio-muted">Service:</span> <strong>${escapeHtml(serviceVal)}</strong></div>
+            ${selectedPackageText ? `<div><span class="text-studio-muted">Package:</span> <strong class="text-studio-accent">${escapeHtml(selectedPackageText)}</strong></div>` : ''}
+            <div><span class="text-studio-muted">Track Link:</span> <span class="break-all font-mono text-xs">${escapeHtml(linkVal)}</span></div>
+            ${notesVal ? `<div><span class="text-studio-muted">Notes:</span> <span>${escapeHtml(notesVal)}</span></div>` : ''}
+          `;
+
+          form.classList.add('hidden');
+          formConfirmation.classList.remove('hidden');
+        });
+      }
+
+      function showFormError(message) {
+        if (!formError) return;
+        formError.textContent = message;
+        formError.classList.remove('hidden');
+        formError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (resetFormBtn && form && formConfirmation) {
+        resetFormBtn.addEventListener('click', () => {
+          form.reset();
+          selectedPackageText = '';
+          if (packageBanner) packageBanner.classList.add('hidden');
+          formConfirmation.classList.add('hidden');
+          form.classList.remove('hidden');
+        });
+      }
+
+      // =========================================================================
+      // 7. INITIAL RENDER & RESPONSIVE RESIZE HANDLER
+      // =========================================================================
+      function handleResize() {
+        drawShowcaseWaveform();
+        drawAbWaveform();
+      }
+
+      window.addEventListener('resize', handleResize);
+      updateShowcaseModeUI();
+      updateAbMetersAndUI();
+      drawShowcaseWaveform();
+      drawAbWaveform();
+    })();
+  </script>
+</body>
+</html>
